@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Мы 🤍</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f7;color:#292929;font-family:Arial,sans-serif}
+header{background:white;padding:22px;border-bottom:1px solid #eee}
+header h1{margin:0;font-size:28px}
+header p{color:#999;margin:7px 0 0}
+main{padding:18px;padding-bottom:100px}
+.page{display:none}.page.active{display:block}
+.card,.entry{background:white;border-radius:17px;padding:19px;margin-bottom:13px}
+.card{cursor:pointer}.card h2{font-size:19px;margin:10px 0 6px}
+.card p{color:#999;font-size:14px;margin:0}
+.icon{font-size:27px}
+input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #e8e8e8;border-radius:12px;background:white;font-size:16px}
+textarea{min-height:100px}
+button{cursor:pointer}
+.action{border:0;background:#292929;color:white;padding:14px 19px;border-radius:12px;font-size:15px;margin:5px 3px}
+.back{border:0;background:none;padding:10px 0;font-size:16px}
+.entry small{display:block;color:#aaa;margin-bottom:8px}
+.empty{text-align:center;color:#aaa;padding:25px}
+nav{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;background:white;border-top:1px solid #eee;padding:10px 0}
+nav button{border:0;background:none;color:#777;font-size:12px}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+canvas{width:100%;background:white;border:1px solid #eee;border-radius:14px;touch-action:none}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.gallery img{width:100%;height:160px;object-fit:cover;border-radius:12px}
+#login{max-width:440px;margin:35px auto;background:white;padding:23px;border-radius:18px}
+#app{display:none}
+#status{font-size:13px;color:#999;margin:10px 0}
+#loginError{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="login">
+<h1>Мы 🤍</h1>
+<p style="color:#999">Войди, чтобы открыть нашу историю</p>
+<input id="email" type="email" placeholder="Электронная почта" autocomplete="username">
+<input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
+<button class="action" id="loginButton" onclick="login()">Войти</button>
+<div id="loginError" style="color:#b33;font-size:14px"></div>
+</div>
+
+<div id="app">
+<header>
+<h1>Мы 🤍</h1><p>Наша маленькая история</p>
+<div id="status">Подключение...</div>
+<button class="action" onclick="logout()">Выйти</button>
+</header>
+<main>
+<section id="home" class="page active">
+<h2>Добро пожаловать 🤍</h2><p style="color:#999">Здесь хранится наша история.</p>
+<div class="card" onclick="openPage('book')"><div class="icon">📖</div><h2>Наша книжка</h2><p>Истории и воспоминания</p></div>
+<div class="card" onclick="openPage('chat')"><div class="icon">💬</div><h2>Сообщения</h2><p>Место для наших разговоров</p></div>
+<div class="card" onclick="openPage('draw')"><div class="icon">🎨</div><h2>Наш холст</h2><p>Рисуем вместе</p></div>
+<div class="card" onclick="openPage('photos')"><div class="icon">📷</div><h2>Фотографии</h2><p>Наши любимые моменты</p></div>
+<div class="card" onclick="openSharedGallery()"><div class="icon">🤍</div><h2>Наша общая галерея</h2><p>Открыть фотографии в Google Фото</p></div>
+</section>
+<section id="book" class="page">
+<button class="back" onclick="openPage('home')">← Назад</button><h2>Наша книжка 📖</h2>
+<textarea id="memory" placeholder="Напиши что-нибудь важное..."></textarea>
+<button class="action" onclick="saveMemory()">Сохранить</button><div id="memories"></div>
+</section>
+<section id="chat" class="page">
+<button class="back" onclick="openPage('home')">← Назад</button><h2>Сообщения 💬</h2>
+<div id="messages"></div><input id="message" placeholder="Написать сообщение...">
+<button class="action" onclick="sendMessage()">Отправить</button>
+</section>
+<section id="draw" class="page">
+<button class="back" onclick="openPage('home')">← Назад</button><h2>Наш холст 🎨</h2>
+<label>Цвет кисти</label><input type="color" id="brushColor" value="#292929">
+<label>Размер кисти</label><input type="range" id="brushSize" min="1" max="25" value="5">
+<canvas id="canvas" width="900" height="600"></canvas>
+<button class="action" onclick="clearCanvas()">Очистить</button>
+<button class="action" onclick="saveDrawing()">Сохранить рисунок</button>
+</section>
+<section id="photos" class="page">
+<button class="back" onclick="openPage('home')">← Назад</button><h2>Фотографии 📷</h2>
+<p style="color:#999">Фотографии пока хранятся только на этом телефоне.</p>
+<input type="file" id="photo" accept="image/*" multiple><div class="gallery" id="gallery"></div>
+</section>
+</main>
+<nav>
+<button onclick="openPage('home')"><span>⌂</span>Главная</button>
+<button onclick="openPage('book')"><span>📖</span>Книжка</button>
+<button onclick="openPage('chat')"><span>♡</span>Чат</button>
+<button onclick="openPage('draw')"><span>✎</span>Холст</button>
+</nav>
+</div>
+
+<!-- Совместимый вариант Firebase: обычные скрипты вместо type="module".
+     Это помогает избежать блокировки ES-модулей при открытии HTML-файла локально. -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+"use strict";
+const loginError=document.getElementById("loginError");
+const loginButton=document.getElementById("loginButton");
+let auth=null,db=null,stopMessages=null,stopMemories=null;
+
+function showError(message){loginError.textContent=message;}
+function stopSync(){
+ if(stopMessages){stopMessages();stopMessages=null;}
+ if(stopMemories){stopMemories();stopMemories=null;}
+}
+function renderEntries(items,container){
+ const box=document.getElementById(container);box.innerHTML="";
+ if(!items.length){box.innerHTML='<div class="empty">Пока здесь пусто 🤍</div>';return;}
+ items.forEach(item=>{
+  const d=document.createElement("div");d.className="entry";
+  const date=document.createElement("small");
+  date.textContent=item.createdAt&&item.createdAt.toDate?item.createdAt.toDate().toLocaleString("ru-RU"):"Только что";
+  const content=document.createElement("div");content.textContent=item.text||"";
+  d.append(date,content);box.append(d);
+ });
+}
+function startSync(){
+ stopSync();
+ stopMessages=db.collection("rooms/main/messages").onSnapshot(snapshot=>{
+  const items=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  items.sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
+  renderEntries(items,"messages");
+ },err=>{document.getElementById("status").textContent="Ошибка чата: "+err.code;});
+ stopMemories=db.collection("rooms/main/memories").onSnapshot(snapshot=>{
+  const items=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  items.sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
+  renderEntries(items,"memories");
+ },err=>{document.getElementById("status").textContent="Ошибка книжки: "+err.code;});
+}
+
+window.login=async function(){
+ showError("");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password){showError("Введи электронную почту и пароль.");return;}
+ if(!auth){showError("Firebase не загрузился. Проверь интернет и открой файл в Chrome.");return;}
+ loginButton.disabled=true;loginButton.textContent="Входим...";
+ try{
+  await auth.signInWithEmailAndPassword(email,password);
+ }catch(e){
+  showError("Ошибка входа: "+(e.code||"unknown")+"\n"+(e.message||"Неизвестная ошибка"));
+ }finally{
+  loginButton.disabled=false;loginButton.textContent="Войти";
+ }
+};
+window.logout=async function(){try{await auth.signOut();}catch(e){document.getElementById("status").textContent="Ошибка выхода: "+e.code;}};
+window.saveMemory=async function(){
+ const field=document.getElementById("memory"),text=field.value.trim();if(!text)return;
+ try{await db.collection("rooms/main/memories").add({text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});field.value="";}
+ catch(e){alert("Не удалось сохранить: "+e.code+" — "+e.message);}
+};
+window.sendMessage=async function(){
+ const field=document.getElementById("message"),text=field.value.trim();if(!text)return;
+ try{await db.collection("rooms/main/messages").add({text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});field.value="";}
+ catch(e){alert("Не удалось отправить: "+e.code+" — "+e.message);}
+};
+window.openSharedGallery=function(){window.open("https://photos.app.goo.gl/AAQbfcX9WexwAnys9","_blank","noopener");};
+window.openPage=function(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById(id);if(page)page.classList.add("active");
+};
+
+if(typeof firebase==="undefined"){
+ showError("Не удалось загрузить Firebase. Проверь подключение к интернету и открой файл в Chrome.");
+}else{
+ const firebaseConfig={
+  apiKey:"AIzaSyCdrdEpDEXu4O0ZzN5wWjehXjwAXlmKu6k",
+  authDomain:"mytogether-28203.firebaseapp.com",
+  projectId:"mytogether-28203",
+  storageBucket:"mytogether-28203.firebasestorage.app",
+  messagingSenderId:"1032327784011",
+  appId:"1:1032327784011:web:51ff9f555c79d7b5a78fce",
+  measurementId:"G-821WH5QR8D"
+ };
+ try{
+  firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
+  auth.onAuthStateChanged(user=>{
+   document.getElementById("login").style.display=user?"none":"block";
+   document.getElementById("app").style.display=user?"block":"none";
+   if(user){document.getElementById("status").textContent="Ты вошёл 🤍";startSync();}
+   else{stopSync();}
+  });
+ }catch(e){showError("Ошибка запуска Firebase: "+e.code+" — "+e.message);}
+}
+
+// Фотографии пока локальные на каждом телефоне.
+function getPhotos(){try{return JSON.parse(localStorage.getItem("photos")||"[]");}catch(e){return [];}}
+function loadPhotos(){
+ const gallery=document.getElementById("gallery");gallery.innerHTML="";
+ getPhotos().forEach(src=>{const img=document.createElement("img");img.src=src;gallery.append(img);});
+}
+document.getElementById("photo").addEventListener("change",e=>{
+ Array.from(e.target.files||[]).forEach(file=>{
+  if(!file.type.startsWith("image/"))return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const photos=getPhotos();photos.push(reader.result);
+   try{localStorage.setItem("photos",JSON.stringify(photos));loadPhotos();}
+   catch(err){alert("Не хватает места для фотографии. Выбери фото поменьше.");}
+  };
+  reader.readAsDataURL(file);
+ });
+ e.target.value="";
+});
+loadPhotos();
+
+// Рисование — пока локальное на этом телефоне.
+const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");let drawing=false;
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+canvas.addEventListener("pointerdown",e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+canvas.addEventListener("pointermove",e=>{
+ if(!drawing)return;const p=point(e);ctx.lineWidth=document.getElementById("brushSize").value;
+ ctx.strokeStyle=document.getElementById("brushColor").value;ctx.lineCap="round";ctx.lineJoin="round";ctx.lineTo(p.x,p.y);ctx.stroke();
+});
+function stopDrawing(){drawing=false;ctx.beginPath();}
+canvas.addEventListener("pointerup",stopDrawing);canvas.addEventListener("pointercancel",stopDrawing);
+window.clearCanvas=function(){if(confirm("Очистить рисунок?"))ctx.clearRect(0,0,canvas.width,canvas.height);};
+window.saveDrawing=function(){const a=document.createElement("a");a.download="nas-risunok.png";a.href=canvas.toDataURL("image/png");a.click();};
+})();
+</script>
+</body>
+</html>
